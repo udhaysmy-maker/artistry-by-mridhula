@@ -2,27 +2,23 @@ import type { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { BookingForm } from "@/components/booking/BookingForm";
 import { PageHero } from "@/components/ui/PageHero";
+import { SITE_URL, pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Book Your Bridal Makeup",
   description:
     "Ready to book Artistry by Mridhula for your wedding or special event? Send a booking request and I'll confirm within 24 hours.",
-  alternates: { canonical: "/book" },
-  openGraph: {
-    title: "Book Your Bridal Makeup | Artistry by Mridhula",
-    description:
-      "Send a booking request for your wedding or special event makeup. Artistry by Mridhula — Chennai's Professional bridal makeup artist.",
-  },
-};
+  socialDescription:
+    "Send a booking request for your wedding or special event makeup with Artistry by Mridhula in Chennai.",
+  path: "/book",
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ReserveAction",
   target: {
     "@type": "EntryPoint",
-    urlTemplate:
-      (process.env.NEXT_PUBLIC_SITE_URL ?? "https://artistrybymridhula.com") +
-      "/book",
+    urlTemplate: `${SITE_URL}/book`,
     actionPlatform: [
       "http://schema.org/DesktopWebPlatform",
       "http://schema.org/MobileWebPlatform",

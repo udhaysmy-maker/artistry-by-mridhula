@@ -3,35 +3,33 @@ import Image from "next/image";
 import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageHero } from "@/components/ui/PageHero";
+import { ARTIST_BYLINE, pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "About Viji",
+export const metadata: Metadata = pageMetadata({
+  title: "About Vijayalakshmi",
   description:
-    "Meet Viji — a Professional bridal makeup artist in Chennai with 5+ years of experience crafting timeless looks for weddings, receptions, and special occasions.",
-  alternates: { canonical: "/about" },
-  openGraph: {
-    title: "About Viji | Artistry by Mridhula",
-    description:
-      "Professional bridal makeup artist in Chennai with 5+ years of experience and 150+ happy brides.",
-    url: "/about",
-  },
-};
+    "Meet Vijayalakshmi, founder and makeup artist at Artistry by Mridhula — 5 years of experience, 150+ brides and 100+ weddings across Chennai and Tamil Nadu.",
+  socialTitle: "About Vijayalakshmi | Artistry by Mridhula",
+  socialDescription:
+    "Vijayalakshmi – Founder and Makeup Artist at Artistry by Mridhula. 5 years of experience and 150+ brides.",
+  path: "/about",
+});
 
 const stats = [
-  { value: "5+", label: "Years of experience" },
-  { value: "150+", label: "Happy brides" },
+  { value: "5", label: "Years of experience" },
+  { value: "150+", label: "Brides" },
   { value: "100+", label: "Weddings" },
-  { value: "30+", label: "Editorial shoots" },
+  { value: "30+", label: "Shoots" },
 ];
 
 const whyChoose = [
   {
-    title: "Certified & Trained",
-    desc: "Trained in professional bridal makeup at Rajalakshmi Bridal Studio and further refined advanced techniques through exclusive workshops with renowned Chennai artist Jiya Makeup Artistry. Additional specialization includes men's grooming and makeover artistry through professional training with Men Makeover Artist.",
+    title: "Professionally Trained",
+    desc: "Trained in professional bridal makeup at Rajalakshmi Bridal Studio and further refined advanced techniques through exclusive workshops with Jiya Makeup Artistry in Chennai.",
   },
   {
     title: "Premium Products Only",
-    desc: "Every look is crafted using MAC, PAC, Estee Lauder, NARS, and other professional-grade products that are skin-safe, long-lasting, and camera-ready.",
+    desc: "Every look is crafted using MAC, PAC, Estée Lauder, NARS, and other professional-grade products that are skin-safe, long-lasting, and camera-ready.",
   },
   {
     title: "Deeply Personal Approach",
@@ -39,7 +37,7 @@ const whyChoose = [
   },
   {
     title: "On-Location Service",
-    desc: "I come to you — whether it's a hotel, venue, or your home. No rushing, no stress. Just calm, focused artistry in your own space.",
+    desc: "I come to you — whether it's a hotel, venue, or your home. No rushing, no stress. Just calm, focused artistry in your own space. On-location service across Chennai and Tamil Nadu, and in Bangalore, Tirupati and other locations within about 400 km of Chennai.",
   },
 ];
 
@@ -65,7 +63,7 @@ export default function AboutPage() {
           <div className="overflow-hidden rounded-[2rem] shadow-xl">
             <Image
               src="/assets/about-2.png"
-              alt="Viji — bridal makeup artist in her studio"
+              alt="Vijayalakshmi — founder and bridal makeup artist at Artistry by Mridhula"
               width={1200}
               height={1400}
               className="h-full w-full object-cover"
@@ -78,15 +76,17 @@ export default function AboutPage() {
               My Story
             </p>
             <h2 className="mt-2 font-serif text-3xl font-semibold leading-snug text-foreground">
-              Hi, I&apos;m Viji — and I believe every bride deserves to feel
+              Hi, I&apos;m Vijayalakshmi — and I believe every bride deserves to feel
               extraordinary.
             </h2>
+            <p className="mt-2 text-sm font-semibold text-primary">
+              {ARTIST_BYLINE}
+            </p>
             <p className="mt-5 text-muted-foreground">
               I discovered my passion for makeup at sixteen, practising on my
               cousins and neighbours before anyone would let me near a bridal
               face. Five years later, I&apos;ve had the privilege of being a
-              part of over 150 beautiful love stories across Chennai, Coimbatore,
-              and beyond.
+              part of over 150 beautiful love stories across Chennai and Tamil Nadu.
             </p>
             <p className="mt-4 text-muted-foreground">
               My philosophy is simple: great bridal makeup should enhance, not
@@ -186,8 +186,7 @@ export default function AboutPage() {
           Ready to begin your bridal journey?
         </h2>
         <p className="mx-auto mt-4 max-w-lg text-muted-foreground">
-          Dates fill up quickly, especially during wedding season. Reach out
-          early to check availability and secure your date.
+          Reach out early to check availability and secure your date.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link

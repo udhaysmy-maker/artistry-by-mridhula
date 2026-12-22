@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://artistrybymridhula.com";
+import { SITE_URL as BASE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 

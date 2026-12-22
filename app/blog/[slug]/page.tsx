@@ -25,6 +25,13 @@ import { SocialShare } from "@/components/blog/SocialShare";
 import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
 import { ConsultationCTA } from "@/components/blog/ConsultationCTA";
 import { NewsletterSignup } from "@/components/blog/NewsletterSignup";
+import {
+  ARTIST_NAME,
+  BUSINESS_ID,
+  DEFAULT_OG_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -50,16 +57,27 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt ?? undefined,
       openGraph: {
+        type: "article",
+        locale: "en_IN",
+        siteName: SITE_NAME,
         title: post.title,
         description: post.excerpt ?? undefined,
         url: `/blog/${slug}`,
-        images: post.cover_image ? [{ url: post.cover_image, width: 1200, height: 630 }] : [],
-        type: "article",
+        // Cover image dimensions are unknown, so none are declared (a wrong
+        // width/height is worse than none). Falls back to the shared image.
+        images: post.cover_image
+          ? [{ url: post.cover_image, alt: post.title }]
+          : [DEFAULT_OG_IMAGE],
         publishedTime: post.published_at,
-        authors: ["Mridhula"],
+        authors: [ARTIST_NAME],
         tags: ["bridal makeup", "wedding beauty", "makeup tips"],
       },
-      twitter: { card: "summary_large_image" },
+      twitter: {
+        card: "summary_large_image",
+        title: post.title,
+        description: post.excerpt ?? undefined,
+        images: [post.cover_image ?? DEFAULT_OG_IMAGE.url],
+      },
       alternates: { canonical: `/blog/${slug}` },
     };
   } catch {
@@ -131,20 +149,22 @@ export default async function BlogPostPage({
     wordCount: post.content.trim().split(/\s+/).filter(Boolean).length,
     author: {
       "@type": "Person",
-      name: "Mridhula",
-      url: "https://artistrybymridhula.com/about",
+      name: ARTIST_NAME,
+      url: `${SITE_URL}/about`,
     },
+    // Same @id as the site-wide LocalBusiness — references it, does not redeclare it.
     publisher: {
       "@type": "Organization",
-      name: "Artistry by Mridhula",
+      "@id": BUSINESS_ID,
+      name: SITE_NAME,
       logo: {
         "@type": "ImageObject",
-        url: "https://artistrybymridhula.com/favicon.png",
+        url: `${SITE_URL}/favicon.png`,
       },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://artistrybymridhula.com/blog/${post.slug}`,
+      "@id": `${SITE_URL}/blog/${post.slug}`,
     },
   };
 

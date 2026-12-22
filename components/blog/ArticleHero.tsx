@@ -96,15 +96,15 @@ export function ArticleHero({
               <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-white/30 bg-secondary">
                 <Image
                   src="/about-2.png"
-                  alt="Mridhula"
+                  alt="Vijayalakshmi"
                   fill
                   className="object-cover object-top"
                   sizes="36px"
                 />
               </div>
               <div className="leading-tight">
-                <p className="font-semibold text-white text-sm">Mridhula</p>
-                <p className="text-xs text-white/60">Bridal Makeup Artist</p>
+                <p className="font-semibold text-white text-sm">Vijayalakshmi</p>
+                <p className="text-xs text-white/60">Founder and Makeup Artist</p>
               </div>
             </div>
 

@@ -2,19 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageHero } from "@/components/ui/PageHero";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Affiliate Disclosure",
   description:
     "Artistry by Mridhula participates in affiliate marketing programmes including Amazon Associates. Learn how affiliate links work and our commitment to honest recommendations.",
-  alternates: { canonical: "/affiliate-disclosure" },
-  openGraph: {
-    title: "Affiliate Disclosure | Artistry by Mridhula",
-    description:
-      "Our affiliate marketing disclosure — how commissions work and why we only recommend products we trust.",
-    url: "/affiliate-disclosure",
-  },
-};
+  socialDescription:
+    "Our affiliate marketing disclosure — how commissions work and why we only recommend products we trust.",
+  path: "/affiliate-disclosure",
+});
 
 const LAST_UPDATED = "11 June 2026";
 const CONTACT_EMAIL = "viji.udaya@gmail.com";

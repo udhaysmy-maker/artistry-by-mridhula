@@ -5,24 +5,22 @@ import { PageHero } from "@/components/ui/PageHero";
 import { ServiceCard } from "@/components/ui/ServiceCard";
 import { getSettings } from "@/lib/settings";
 import { pickContactPhone, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
+import { BUSINESS_ID, SITE_NAME, pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Services & Pricing",
   description:
     "Bridal makeup, reception, engagement, hairstyling, saree draping and photoshoot makeup services in Chennai by Artistry by Mridhula.",
-  alternates: { canonical: "/services" },
-  openGraph: {
-    title: "Services & Pricing | Artistry by Mridhula",
-    description:
-      "Bridal makeup, reception, engagement, hairstyling, saree draping and photoshoot makeup services in Chennai.",
-    url: "/services",
-  },
-};
+  socialDescription:
+    "Bridal makeup, reception, engagement, hairstyling, saree draping and photoshoot makeup services in Chennai.",
+  path: "/services",
+});
 
+// Same @id as the site-wide LocalBusiness (app/layout.tsx) — one entity, not a duplicate.
 const PROVIDER = {
   "@type": "BeautySalon" as const,
-  name: "Artistry by Mridhula",
-  url: "https://www.artistrybymridhula.com",
+  "@id": BUSINESS_ID,
+  name: SITE_NAME,
 };
 
 const AREA_SERVED = { "@type": "City" as const, name: "Chennai" };
@@ -112,16 +110,16 @@ const services = [
     description:
       "A complete bridal experience crafted for your most important day. From the pre-wedding trial to the ceremony itself, every detail is considered — from skin prep and base selection to the final setting spray. Expect a long-lasting, photograph-ready look that feels as beautiful in real life as it does through a lens.",
     benefits: [
-      "Complimentary bridal makeup trial",
+      "Bridal makeup trial available at no additional charge",
       "HD, Glossy & Airbrush makeup options",
-      "Professional products from MAC, NARS & Charlotte Tilbury",
+      "Professional products from MAC, PAC, Estée Lauder, NARS & other professional-grade brands",
       "Premium lashes and contact lens assistance",
       "Customized hairstyling and expert saree draping",
       "Convenient on-location bridal services at your preferred venue",
     ],
     process: [
       "Consultation call to understand your vision, skin type, and outfit",
-      "Trial session 1–2 weeks before — test products, refine the look",
+      "Bridal makeup trial available without any additional charge — contact us to arrange a convenient date",
       "Wedding morning arrival — skin prep, base, full look application",
       "Final check, photos, and touch-up guidance for the day",
     ],
@@ -252,7 +250,7 @@ const services = [
       "Natural HD makeup for a flawless, camera-ready look",
       "Professional hairstyling tailored to your preference",
       "Beard shaping and grooming assistance",
-      "Premium products from MAC, NARS & Charlotte Tilbury",
+      "Premium products from MAC, PAC, Estée Lauder, NARS & other professional-grade brands",
       "On-location grooming services at your preferred venue",
     ],
     process: [
@@ -271,7 +269,7 @@ const services = [
       "Personalized makeup consultation",
       "Soft glam, natural, or party makeup looks",
       "Professional hairstyling tailored to your outfit",
-      "Premium products from MAC, NARS & Charlotte Tilbury",
+      "Premium products from MAC, PAC, Estée Lauder, NARS & other professional-grade brands",
       "Saree draping assistance available",
       "Lashes application available upon request",
       "On-location beauty services at your preferred venue",

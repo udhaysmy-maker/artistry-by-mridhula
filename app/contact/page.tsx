@@ -4,19 +4,18 @@ import { PageHero } from "@/components/ui/PageHero";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { getSettings } from "@/lib/settings";
 import { pickContactPhone, telLink, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
+import { MapPin, Star } from "lucide-react";
+import { GOOGLE_BUSINESS_PROFILE_URL, GOOGLE_REVIEW_URL, pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact & Booking",
   description:
-    "Book a bridal makeup consultation with Mridhula in Chennai. Reach out via the contact form or WhatsApp for availability and pricing.",
-  alternates: { canonical: "/contact" },
-  openGraph: {
-    title: "Contact | Artistry by Mridhula",
-    description:
-      "Book a bridal makeup consultation in Chennai. Contact Mridhula via form or WhatsApp.",
-    url: "/contact",
-  },
-};
+    "Book a bridal makeup consultation with Artistry by Mridhula in Chennai. Reach out via the contact form or WhatsApp for availability and pricing.",
+  socialTitle: "Contact | Artistry by Mridhula",
+  socialDescription:
+    "Book a bridal makeup consultation in Chennai. Contact Artistry by Mridhula via form or WhatsApp.",
+  path: "/contact",
+});
 
 function MailIcon() {
   return (
@@ -83,7 +82,7 @@ export default async function ContactPage() {
     s.address && {
       icon: <MapPinIcon />,
       label: "Location",
-      value: `${s.address} · On-location available across South India`,
+      value: `${s.address} · On-location service across Chennai and Tamil Nadu, and in Bangalore, Tirupati and other locations within about 400 km of Chennai`,
       href: null,
     },
   ].filter(Boolean) as Array<{
@@ -173,11 +172,42 @@ export default async function ContactPage() {
               )}
             </div>
 
+            {/* Google Business Profile */}
+            <div className="space-y-3">
+              <a
+                href={GOOGLE_BUSINESS_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center gap-3 rounded-2xl bg-secondary px-5 py-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary/80"
+              >
+                <span className="text-primary">
+                  <MapPin size={22} aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block font-semibold">View Our Google Business Profile</span>
+                  <span className="text-muted-foreground">Opens in a new tab</span>
+                </span>
+              </a>
+              <a
+                href={GOOGLE_REVIEW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center gap-3 rounded-2xl bg-secondary px-5 py-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary/80"
+              >
+                <span className="text-primary">
+                  <Star size={22} aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block font-semibold">Review Us on Google</span>
+                  <span className="text-muted-foreground">Share your experience — opens in a new tab</span>
+                </span>
+              </a>
+            </div>
+
             <div className="rounded-2xl bg-secondary/50 p-6 text-sm text-muted-foreground">
-              <strong className="text-foreground">Booking note:</strong> Bridal
-              dates for peak season (November–February) fill up 4–6 months in
-              advance. Reach out early to secure your date and avoid
-              disappointment.
+              <strong className="text-foreground">Booking note:</strong> An
+              advance deposit is required to confirm your booking. Reach out
+              early to check availability and secure your date.
             </div>
           </div>
 

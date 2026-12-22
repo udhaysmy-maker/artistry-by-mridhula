@@ -8,9 +8,16 @@ import { WhatsAppButtonServer } from "@/components/home/WhatsAppButtonServer";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { getSettings } from "@/lib/settings";
-
-const BASE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://artistrybymridhula.com";
+import {
+  ARTIST_NAME,
+  ARTIST_ROLE,
+  BUSINESS_ID,
+  DEFAULT_OG_IMAGE,
+  GOOGLE_BUSINESS_PROFILE_URL,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from "@/lib/site";
 
 const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
@@ -28,7 +35,7 @@ const karla = Karla({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
+  metadataBase: new URL(SITE_URL),
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -42,7 +49,7 @@ export const metadata: Metadata = {
     template: "%s | Artistry by Mridhula",
   },
   description:
-    "Professional bridal makeup artist in Chennai. Timeless, glowing looks for weddings, engagements, and special occasions. Book Mridhula for your perfect bridal look.",
+    "Professional bridal makeup artist in Chennai. Timeless, glowing looks for weddings, engagements, and special occasions. Book Artistry by Mridhula for your perfect bridal look.",
   keywords: [
     "bridal makeup artist Chennai",
     "wedding makeup Chennai",
@@ -51,38 +58,28 @@ export const metadata: Metadata = {
     "makeup artist Chennai",
     "Artistry by Mridhula",
   ],
-  authors: [{ name: "Mridhula" }],
+  authors: [{ name: ARTIST_NAME }],
   creator: "Artistry by Mridhula",
   publisher: "Artistry by Mridhula",
   verification: {
     google: process.env.NEXT_PUBLIC_GSC_VERIFICATION,
   },
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: BASE_URL,
-    siteName: "Artistry by Mridhula",
+    url: SITE_URL,
+    siteName: SITE_NAME,
     title: "Artistry by Mridhula — Bridal Makeup Artist in Chennai",
     description:
       "Professional bridal makeup artist in Chennai. Timeless, glowing looks for weddings, engagements, and special occasions.",
-    images: [
-      {
-        url: "/about-2.png",
-        width: 1200,
-        height: 630,
-        alt: "Artistry by Mridhula — Bridal Makeup Artist",
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Artistry by Mridhula — Bridal Makeup Artist in Chennai",
     description:
       "Professional bridal makeup artist in Chennai. Timeless, glowing looks for weddings, engagements, and special occasions.",
-    images: ["/about-2.png"],
+    images: [DEFAULT_OG_IMAGE.url],
   },
   robots: {
     index: true,
@@ -98,57 +95,56 @@ export const metadata: Metadata = {
 };
 
 /**
- * LocalBusiness structured data. Phone, email and social profiles come from the
- * business settings (admin → Settings) — the same source as every CTA — so the
- * metadata can never disagree with what visitors see. Empty values are omitted.
+ * LocalBusiness structured data — the ONE LocalBusiness entity for the site
+ * (stable @id; other schema blocks reference it instead of redeclaring it).
+ * Phone, email and social profiles come from the business settings
+ * (admin → Settings), the same source as every CTA. Empty values are omitted.
+ *
+ * Deliberately NOT included (no verified data): street address, coordinates,
+ * opening hours, price range, ratings or reviews. The business is a
+ * service-area (on-location) business, not a set of physical branches.
  */
 async function buildLocalBusinessJsonLd() {
   const s = await getSettings();
-  const sameAs = [s.instagram_url, s.facebook_url, s.youtube_url]
-    .map((u) => u.trim())
-    .filter(Boolean);
+  const sameAs = [
+    ...new Set(
+      [s.instagram_url, s.facebook_url, s.youtube_url, GOOGLE_BUSINESS_PROFILE_URL]
+        .map((u) => u.trim())
+        .filter(Boolean),
+    ),
+  ];
 
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": ["LocalBusiness", "BeautySalon"],
-        "@id": `${BASE_URL}/#business`,
-        name: s.business_name || "Artistry by Mridhula",
+        "@id": BUSINESS_ID,
+        name: s.business_name || SITE_NAME,
         description:
-          "Professional bridal makeup artist in Chennai offering wedding makeup, engagement looks, and special occasion artistry.",
-        url: BASE_URL,
+          "Bridal makeup, hairstyling and saree draping by Vijayalakshmi, founder and makeup artist at Artistry by Mridhula. On-location service in Chennai and across Tamil Nadu, with travel to Bangalore, Tirupati and other locations within about 400 km of Chennai.",
+        url: SITE_URL,
         ...(s.phone.trim() && { telephone: s.phone.trim() }),
         ...(s.email.trim() && { email: s.email.trim() }),
-        image: "https://www.artistrybymridhula.com/about-2.png",
+        image: absoluteUrl(DEFAULT_OG_IMAGE.url),
+        logo: absoluteUrl("/logo.png"),
+        founder: {
+          "@type": "Person",
+          name: ARTIST_NAME,
+          jobTitle: ARTIST_ROLE,
+        },
         address: {
           "@type": "PostalAddress",
           addressLocality: "Chennai",
           addressRegion: "Tamil Nadu",
           addressCountry: "IN",
         },
-        geo: {
-          "@type": "GeoCoordinates",
-          latitude: 13.0827,
-          longitude: 80.2707,
-        },
-        openingHoursSpecification: [
-          {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: [
-              "Monday",
-              "Tuesday",
-              "Wednesday",
-              "Thursday",
-              "Friday",
-              "Saturday",
-              "Sunday",
-            ],
-            opens: "09:00",
-            closes: "20:00",
-          },
+        areaServed: [
+          { "@type": "City", name: "Chennai" },
+          { "@type": "State", name: "Tamil Nadu" },
+          { "@type": "City", name: "Bangalore" },
+          { "@type": "City", name: "Tirupati" },
         ],
-        priceRange: "₹₹₹",
         ...(sameAs.length > 0 && { sameAs }),
       },
     ],

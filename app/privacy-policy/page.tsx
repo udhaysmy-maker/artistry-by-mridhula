@@ -2,23 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageHero } from "@/components/ui/PageHero";
+import { SITE_URL, pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
   description:
     "Learn how Artistry by Mridhula collects, uses, and protects your personal information when you visit our website or book our bridal makeup services.",
-  alternates: { canonical: "/privacy-policy" },
-  openGraph: {
-    title: "Privacy Policy | Artistry by Mridhula",
-    description:
-      "How Artistry by Mridhula collects, uses, and protects your personal information.",
-    url: "/privacy-policy",
-  },
-};
+  socialDescription:
+    "How Artistry by Mridhula collects, uses, and protects your personal information.",
+  path: "/privacy-policy",
+});
 
 const LAST_UPDATED = "11 June 2026";
 const CONTACT_EMAIL = "viji.udaya@gmail.com";
-const SITE_URL = "https://www.artistrybymridhula.com";
 
 const sections = [
   {

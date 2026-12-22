@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
+import { ARTIST_NAME, ARTIST_ROLE, SITE_NAME } from "@/lib/site";
 import { pickContactPhone, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
 
 const INSTAGRAM_URL =
@@ -26,9 +27,9 @@ function WhatsAppIcon() {
 }
 
 const STATS = [
-  { value: "8+", label: "Years Experience" },
-  { value: "500+", label: "Brides Served" },
-  { value: "100%", label: "On-Location" },
+  { value: "5", label: "Years Experience" },
+  { value: "150+", label: "Brides Served" },
+  { value: "100+", label: "Weddings" },
 ];
 
 export async function ArticleAuthorBio() {
@@ -46,7 +47,7 @@ export async function ArticleAuthorBio() {
           <div className="relative mx-auto h-36 w-36 shrink-0 overflow-hidden rounded-full border-4 border-primary/20 md:mx-0 md:h-40 md:w-40">
             <Image
               src="/about-2.png"
-              alt="Mridhula — Bridal Makeup Artist"
+              alt="Vijayalakshmi — founder and bridal makeup artist at Artistry by Mridhula"
               fill
               className="object-cover object-top"
               sizes="160px"
@@ -62,19 +63,19 @@ export async function ArticleAuthorBio() {
               id="author-bio-heading"
               className="mt-1 font-serif text-2xl font-semibold text-foreground"
             >
-              Mridhula
+              {ARTIST_NAME}
             </h2>
             <p className="text-sm font-medium text-muted-foreground">
-              Professional Bridal Makeup Artist · Chennai, Tamil Nadu
+              {ARTIST_ROLE}, {SITE_NAME} · Chennai, Tamil Nadu
             </p>
 
             <p className="mt-4 text-sm leading-relaxed text-foreground/80">
-              I&apos;m a professional bridal makeup artist based in Chennai,
-              specialising in South Indian and contemporary bridal looks. With
-              over 8 years of experience and 500+ brides served, I bring a
-              blend of artistry, precision, and warmth to every chair. My work
-              has been featured in leading wedding publications, and I work
-              exclusively with skin-safe, high-performance brands.
+              I&apos;m Vijayalakshmi, founder and makeup artist at {SITE_NAME},
+              based in Chennai and specialising in South Indian and
+              contemporary bridal looks. With 5 years of experience and 150+
+              brides, I bring a blend of artistry, precision, and warmth to
+              every chair. I work with professional-grade, skin-safe brands
+              including MAC, PAC, Estée Lauder and NARS.
             </p>
 
             {/* Stats */}

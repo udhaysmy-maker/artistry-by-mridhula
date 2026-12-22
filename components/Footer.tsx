@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
+import { GOOGLE_BUSINESS_PROFILE_URL, GOOGLE_REVIEW_URL } from "@/lib/site";
 import { getSettings } from "@/lib/settings";
 
 function InstagramIcon() {
@@ -130,6 +131,28 @@ export async function Footer() {
               </a>
             )}
           </div>
+          <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
+            <li>
+              <a
+                href={GOOGLE_BUSINESS_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-primary"
+              >
+                Google Business Profile
+              </a>
+            </li>
+            <li>
+              <a
+                href={GOOGLE_REVIEW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-primary"
+              >
+                Review us on Google
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
       <div className="border-t border-border/60 py-5 text-center text-xs text-muted-foreground">

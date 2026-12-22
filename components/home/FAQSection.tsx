@@ -1,15 +1,15 @@
 const faqs = [
   {
     q: "How far in advance should I book your bridal makeup services?",
-    a: "Bridal dates — especially during peak wedding season (November to February) — fill up 4 to 6 months in advance. I recommend reaching out as early as possible to check availability and secure your date. For off-season weddings, 2 to 3 months' notice is usually sufficient.",
+    a: "I recommend reaching out as early as possible to check availability and secure your date.",
   },
   {
-    q: "Is a bridal makeup trial included?",
-    a: "Yes. A complimentary trial session is included with every bridal makeup package. It usually takes place 1 to 2 weeks before the wedding, where we test products on your skin, refine the look together, and make sure everything is exactly right before the big day.",
+    q: "Is there an extra charge for a bridal makeup trial?",
+    a: "Bridal makeup trials are available without any additional charge. Please contact us to arrange a convenient date.",
   },
   {
     q: "What makeup brands do you use?",
-    a: "I work exclusively with professional-grade brands including MAC, NARS, Kryolan, Charlotte Tilbury, and Huda Beauty. Every product is skin-safe, long-wearing, and optimised for both HD photography and natural light — so you look just as beautiful in person as you do in photos.",
+    a: "I work with professional-grade brands including MAC, PAC, Estée Lauder, NARS, and other professional-grade products. Every product is skin-safe, long-wearing, and optimised for both HD photography and natural light — so you look just as beautiful in person as you do in photos.",
   },
   {
     q: "How long does bridal makeup take on the morning of the wedding?",
@@ -37,7 +37,7 @@ const faqs = [
   },
   {
     q: "How do I confirm my booking and what happens if I need to cancel?",
-    a: "Bookings are confirmed with an advance deposit, after which you will receive a written confirmation with all your event details. If you need to cancel, please let me know at least 4 weeks before the event date. The deposit is non-refundable but can be credited toward a rescheduled date within 6 months.",
+    a: "An advance deposit is required to confirm your booking. If you need to cancel or reschedule, please let me know as early as possible so we can talk through the options.",
   },
 ];
 

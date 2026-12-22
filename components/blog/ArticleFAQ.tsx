@@ -3,19 +3,19 @@ import type { FAQ } from "@/lib/blog/renderContent";
 const DEFAULT_FAQS: FAQ[] = [
   {
     q: "How far in advance should I book bridal makeup?",
-    a: "For peak wedding season (November–February), book 4–6 months ahead. Off-season, 2–3 months is usually fine. Popular dates fill very fast — the earlier the better.",
+    a: "Reach out as early as possible to check availability and secure your date. An advance deposit is required to confirm your booking.",
   },
   {
-    q: "Is a bridal makeup trial included?",
-    a: "Yes. Every bridal package includes a complimentary trial session, typically 1–2 weeks before the wedding, so we can perfect your look together before the big day.",
+    q: "Is there an extra charge for a bridal makeup trial?",
+    a: "Bridal makeup trials are available without any additional charge. Please contact us to arrange a convenient date.",
   },
   {
     q: "What makeup brands do you use?",
-    a: "I work exclusively with professional-grade brands — MAC, NARS, Kryolan, Charlotte Tilbury, and Huda Beauty — all optimised for HD photography and long-lasting wear.",
+    a: "I work with professional-grade brands — MAC, PAC, Estée Lauder, NARS, and other professional-grade products — all optimised for HD photography and long-lasting wear.",
   },
   {
     q: "How long does bridal makeup take on the wedding morning?",
-    a: "Full bridal makeup takes 2–3 hours. If hairstyling and saree draping are included, allow an extra 1–1.5 hours. I always build in buffer time for final photos and touch-up guidance.",
+    a: "A full bridal makeover normally takes approximately 3 hours, covering hairstyling, makeup, and saree draping from start to finish.",
   },
   {
     q: "Do you travel to the venue?",

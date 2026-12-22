@@ -1,4 +1,4 @@
-const BASE = "https://www.artistrybymridhula.com";
+import { SITE_URL as BASE } from "@/lib/site";
 
 export interface BreadcrumbItem {
   name: string;

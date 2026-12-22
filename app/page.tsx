@@ -7,22 +7,20 @@ import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { FAQSection } from "@/components/home/FAQSection";
 import { InstagramSection } from "@/components/home/InstagramSection";
 import { CTASection } from "@/components/home/CTASection";
+import { pageMetadata } from "@/lib/site";
 
 // Revalidate every hour so PortfolioPreview reflects new gallery uploads
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Artistry by Mridhula — Professional Bridal Makeup Artist in Chennai",
+  absoluteTitle: true,
   description:
     "Professional bridal makeup, hairstyling and saree draping for weddings, receptions and special occasions in Chennai. Book your consultation today.",
-  openGraph: {
-    title: "Artistry by Mridhula — Professional Bridal Makeup Artist in Chennai",
-    description:
-      "Professional bridal makeup, hairstyling and saree draping for weddings, receptions and special occasions.",
-    url: "/",
-  },
-  alternates: { canonical: "/" },
-};
+  socialDescription:
+    "Professional bridal makeup, hairstyling and saree draping for weddings, receptions and special occasions.",
+  path: "/",
+});
 
 export default async function HomePage() {
   return (

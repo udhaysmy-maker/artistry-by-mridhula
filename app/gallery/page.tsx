@@ -5,21 +5,18 @@ import { PageHero } from "@/components/ui/PageHero";
 import { GalleryGrid, type GalleryItem } from "@/components/gallery/GalleryGrid";
 import { getGalleryItems } from "@/lib/gallery";
 import type { GalleryCategory } from "@/components/gallery/GalleryFilter";
+import { pageMetadata } from "@/lib/site";
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Portfolio Gallery",
   description:
-    "Browse Mridhula's portfolio — bridal, reception, engagement, hairstyling, saree draping, and photoshoot makeup looks in Chennai.",
-  alternates: { canonical: "/gallery" },
-  openGraph: {
-    title: "Portfolio Gallery | Artistry by Mridhula",
-    description:
-      "Bridal, reception, engagement and photoshoot makeup looks by Mridhula — Chennai's Professional bridal makeup artist.",
-    url: "/gallery",
-  },
-};
+    "Browse the Artistry by Mridhula portfolio — bridal, reception, engagement, hairstyling, saree draping, and photoshoot makeup looks in Chennai.",
+  socialDescription:
+    "Bridal, reception, engagement and photoshoot makeup looks by Artistry by Mridhula in Chennai.",
+  path: "/gallery",
+});
 
 const VALID_CATEGORIES = new Set<string>([
   "Wedding",

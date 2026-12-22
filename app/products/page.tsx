@@ -4,20 +4,18 @@ import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageHero } from "@/components/ui/PageHero";
 import { ProductsGrid } from "@/components/products/ProductsGrid";
 import { getProducts, getProductCategories } from "@/lib/products";
+import { pageMetadata } from "@/lib/site";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Recommended Products",
   description:
-    "Mridhula's handpicked makeup kits, foundations, brushes, and bridal accessories — products she trusts and recommends.",
-  openGraph: {
-    title: "Recommended Products — Artistry by Mridhula",
-    description: "Handpicked beauty products trusted by Mridhula.",
-    url: "/products",
-  },
-  alternates: { canonical: "/products" },
-};
+    "Vijayalakshmi's handpicked makeup kits, foundations, brushes and bridal accessories — products she uses and recommends.",
+  socialTitle: "Recommended Products — Artistry by Mridhula",
+  socialDescription: "Handpicked beauty products recommended by Vijayalakshmi.",
+  path: "/products",
+});
 
 const FALLBACK_CATEGORIES = [
   "Makeup Kits",
@@ -33,7 +31,7 @@ const jsonLd = {
   "@type": "CollectionPage",
   name: "Recommended Products — Artistry by Mridhula",
   description:
-    "Handpicked makeup kits, foundations, brushes and bridal essentials recommended by Mridhula.",
+    "Handpicked makeup kits, foundations, brushes and bridal essentials recommended by Vijayalakshmi.",
 };
 
 export default function ProductsPage() {
@@ -54,7 +52,7 @@ export default function ProductsPage() {
 
       <PageHero
         eyebrow="Products"
-        title="Viji's Recommendations"
+        title="Vijayalakshmi's Recommendations"
         subtitle="Handpicked makeup kits, foundations, brushes, and bridal accessories — products I use, trust, and recommend."
       />
 

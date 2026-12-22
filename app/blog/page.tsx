@@ -5,20 +5,18 @@ import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageHero } from "@/components/ui/PageHero";
 import { BlogCard, BlogCardSkeleton } from "@/components/blog/BlogCard";
 import { getPaginatedPosts } from "@/lib/blog";
+import { pageMetadata } from "@/lib/site";
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Blog — Bridal Makeup Tips & Guides",
   description:
-    "Expert bridal makeup tips, reception looks, saree draping guides, and beauty advice by Mridhula — Chennai's Professional bridal makeup artist.",
-  openGraph: {
-    title: "Blog — Artistry by Mridhula",
-    description: "Expert bridal makeup tips and beauty guides.",
-    url: "/blog",
-  },
-  alternates: { canonical: "/blog" },
-};
+    "Expert bridal makeup tips, reception looks, saree draping guides and beauty advice from Vijayalakshmi of Artistry by Mridhula, Chennai.",
+  socialTitle: "Blog — Artistry by Mridhula",
+  socialDescription: "Expert bridal makeup tips and beauty guides.",
+  path: "/blog",
+});
 
 const PER_PAGE = 9;
 

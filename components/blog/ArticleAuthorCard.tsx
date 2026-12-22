@@ -8,15 +8,15 @@ export function ArticleAuthorCard({ post }: { post: BlogPost }) {
       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-secondary">
         <Image
           src="/about-2.png"
-          alt="Mridhula"
+          alt="Vijayalakshmi"
           fill
           className="object-cover object-top"
           sizes="48px"
         />
       </div>
       <div className="min-w-0">
-        <p className="font-semibold text-foreground text-sm">Mridhula</p>
-        <p className="text-xs text-muted-foreground">Professional Bridal Makeup Artist · Chennai</p>
+        <p className="font-semibold text-foreground text-sm">Vijayalakshmi</p>
+        <p className="text-xs text-muted-foreground">Founder and Makeup Artist, Artistry by Mridhula · Chennai</p>
       </div>
       <time
         dateTime={post.published_at}
