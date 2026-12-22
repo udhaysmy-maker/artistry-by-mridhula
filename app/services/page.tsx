@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageHero } from "@/components/ui/PageHero";
+import { ServiceDirectory } from "@/components/services/ServiceDirectory";
 import { ServiceCard } from "@/components/ui/ServiceCard";
 import { getSettings } from "@/lib/settings";
 import { pickContactPhone, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
 import { BUSINESS_ID, SITE_NAME, pageMetadata } from "@/lib/site";
+
+export const revalidate = 1800;
 
 export const metadata: Metadata = pageMetadata({
   title: "Services & Pricing",
@@ -305,6 +308,14 @@ export default async function ServicesPage() {
         title="Artistry for every occasion"
         subtitle="Every service includes a personal consultation. Pricing may vary based on location, event duration, and group size."
       />
+
+      <ServiceDirectory />
+
+      <div className="mx-auto max-w-6xl px-5 pb-8">
+        <h2 className="font-serif text-3xl font-semibold text-foreground">
+          Service details &amp; pricing
+        </h2>
+      </div>
 
       <section className="mx-auto max-w-6xl px-5 pb-16">
         <div className="grid gap-8 md:grid-cols-2">

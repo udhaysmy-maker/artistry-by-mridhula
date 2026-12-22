@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { SITE_URL as BASE_URL } from "@/lib/site";
+import { SERVICES, servicePath } from "@/lib/services";
 
 export const revalidate = 3600;
 
@@ -56,6 +57,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const serviceRoutes: MetadataRoute.Sitemap = SERVICES.map((s) => ({
+    url: `${BASE_URL}${servicePath(s.slug)}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+  }));
+
   try {
     const supabase = createSupabaseServerClient();
     const { data: posts } = await supabase
@@ -70,8 +78,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
-    return [...staticRoutes, ...blogRoutes];
+    return [...staticRoutes, ...serviceRoutes, ...blogRoutes];
   } catch {
-    return staticRoutes;
+    return [...staticRoutes, ...serviceRoutes];
   }
 }

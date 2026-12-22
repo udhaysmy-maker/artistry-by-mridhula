@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 import { GOOGLE_BUSINESS_PROFILE_URL, GOOGLE_REVIEW_URL } from "@/lib/site";
 import { getSettings } from "@/lib/settings";
+import { SERVICES, servicePath } from "@/lib/services";
 
 function InstagramIcon() {
   return (
@@ -50,7 +51,7 @@ export async function Footer() {
 
   return (
     <footer className="mt-24 border-t border-border/60 bg-secondary/40">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-4">
         <div>
           <Link href="/" className="flex flex-col leading-none" aria-label="Artistry by Mridhula — Home">
             <span className="font-serif text-3xl font-bold italic tracking-tight text-foreground">
@@ -82,6 +83,21 @@ export async function Footer() {
               <li key={href}>
                 <Link href={href} className="hover:text-primary">
                   {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-foreground">
+            Services
+          </h3>
+          <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            {SERVICES.map((svc) => (
+              <li key={svc.slug}>
+                <Link href={servicePath(svc.slug)} className="hover:text-primary">
+                  {svc.name}
                 </Link>
               </li>
             ))}
