@@ -1,7 +1,6 @@
 import Link from "next/link";
-
-const WHATSAPP_URL =
-  "https://wa.me/919884988335?text=Hi%20Mridhula%2C%20I%20read%20your%20blog%20and%20would%20like%20to%20book%20a%20bridal%20makeup%20consultation.";
+import { getSettings } from "@/lib/settings";
+import { pickContactPhone, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
 
 function SparkleIcon() {
   return (
@@ -19,7 +18,10 @@ function WhatsAppIcon() {
   );
 }
 
-export function ConsultationCTA() {
+export async function ConsultationCTA() {
+  const settings = await getSettings();
+  const whatsappUrl = whatsappLink(pickContactPhone(settings), WHATSAPP_MESSAGES.blog);
+
   return (
     <section
       className="relative mt-14 overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary/90 to-rose-500 px-8 py-12 text-center"
@@ -53,15 +55,17 @@ export function ConsultationCTA() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-7 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:opacity-90"
-          >
-            <WhatsAppIcon />
-            Chat on WhatsApp
-          </a>
+          {whatsappUrl && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-7 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:opacity-90"
+            >
+              <WhatsAppIcon />
+              Chat on WhatsApp
+            </a>
+          )}
           <Link
             href="/book"
             className="inline-flex items-center rounded-full bg-white px-7 py-3 text-sm font-semibold text-primary shadow-lg transition-opacity hover:opacity-90"

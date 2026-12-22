@@ -201,6 +201,27 @@ export type Database = {
         };
         Relationships: [];
       };
+      rate_limit_hits: {
+        Row: {
+          created_at: string;
+          id: string;
+          key_hash: string;
+          scope: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          key_hash: string;
+          scope: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          key_hash?: string;
+          scope?: string;
+        };
+        Relationships: [];
+      };
       settings: {
         Row: {
           key: string;

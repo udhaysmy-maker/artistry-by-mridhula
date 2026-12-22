@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-
-const WHATSAPP_URL =
-  "https://wa.me/919884988335?text=Hi%20Mridhula%2C%20I%20would%20like%20to%20book%20a%20bridal%20makeup%20consultation.";
+import { getSettings } from "@/lib/settings";
+import { pickContactPhone, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
 
 const INSTAGRAM_URL =
   process.env.NEXT_PUBLIC_INSTAGRAM_URL ??
@@ -32,7 +31,10 @@ const STATS = [
   { value: "100%", label: "On-Location" },
 ];
 
-export function ArticleAuthorBio() {
+export async function ArticleAuthorBio() {
+  const settings = await getSettings();
+  const whatsappUrl = whatsappLink(pickContactPhone(settings), WHATSAPP_MESSAGES.bridal);
+
   return (
     <section
       className="mx-auto max-w-5xl px-5 py-14"
@@ -96,15 +98,17 @@ export function ArticleAuthorBio() {
               >
                 <InstagramIcon />
               </a>
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366]/10 text-[#25D366] transition-colors hover:bg-[#25D366]/20"
-                aria-label="Chat on WhatsApp"
-              >
-                <WhatsAppIcon />
-              </a>
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366]/10 text-[#25D366] transition-colors hover:bg-[#25D366]/20"
+                  aria-label="Chat on WhatsApp"
+                >
+                  <WhatsAppIcon />
+                </a>
+              )}
               <Link
                 href="/about"
                 className="inline-flex items-center rounded-full border border-border bg-card px-5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"

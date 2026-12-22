@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/admin/auth";
+import { getAdminUser } from "@/lib/admin/auth";
 import { processBlogImage } from "@/lib/images/process";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
 const MAX_BYTES = 15 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
-  try {
-    await requireAdmin();
-  } catch {
+  if (!(await getAdminUser())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

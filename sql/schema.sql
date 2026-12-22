@@ -69,6 +69,17 @@ CREATE TABLE IF NOT EXISTS settings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- IP rate-limit hits (HMAC-hashed IPs; service-role access only — see add_rate_limit_hits.sql)
+CREATE TABLE IF NOT EXISTS rate_limit_hits (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  scope      TEXT NOT NULL CHECK (scope IN ('contact', 'booking')),
+  key_hash   TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS rate_limit_hits_lookup_idx
+  ON rate_limit_hits (scope, key_hash, created_at DESC);
+ALTER TABLE rate_limit_hits ENABLE ROW LEVEL SECURITY;
+
 -- Seed default settings (idempotent — skips rows that already exist)
 INSERT INTO settings (key, value) VALUES
   ('business_name', 'Artistry by Mridhula'),

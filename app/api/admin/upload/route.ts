@@ -1,6 +1,5 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
+import { getAdminUser } from "@/lib/admin/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { buildStoragePath, type StorageBucket } from "@/lib/supabase/storage";
 
@@ -14,27 +13,8 @@ const ALLOWED_TYPES = new Set([
 ]);
 
 export async function POST(request: NextRequest) {
-  // Auth via Supabase session (replaces deprecated ADMIN_PASSWORD cookie)
-  const cookieStore = await cookies();
-  const authClient = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
-          );
-        },
-      },
-    },
-  );
-  const {
-    data: { user },
-  } = await authClient.auth.getUser();
-
-  if (!user) {
+  // Supabase session + ADMIN_EMAILS allowlist (shared helper)
+  if (!(await getAdminUser())) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 

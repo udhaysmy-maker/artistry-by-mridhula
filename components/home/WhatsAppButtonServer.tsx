@@ -1,4 +1,5 @@
 import { getSettings } from "@/lib/settings";
+import { pickContactPhone } from "@/lib/contact";
 import { FloatingActions } from "./FloatingActions";
 
 function instagramUrlFromId(raw: string): string {
@@ -10,7 +11,8 @@ function instagramUrlFromId(raw: string): string {
 export async function WhatsAppButtonServer() {
   const s = await getSettings();
 
-  const phone = (s.whatsapp || s.phone || process.env.NEXT_PUBLIC_PHONE || "").trim();
+  // Business settings are the single source of truth for the phone number.
+  const phone = pickContactPhone(s);
   const email = (s.email || process.env.NEXT_PUBLIC_EMAIL || "").trim();
   const instagramUrl =
     s.instagram_url ||

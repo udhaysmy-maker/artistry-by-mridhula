@@ -1,16 +1,8 @@
 "use client";
 
-import { useState } from "react";
-
-const EVENT_TYPES = [
-  { value: "bridal", label: "Bridal" },
-  { value: "engagement", label: "Engagement" },
-  { value: "reception", label: "Reception" },
-  { value: "party", label: "Party / Festive" },
-  { value: "sangeet", label: "Sangeet / Mehendi" },
-  { value: "editorial", label: "Editorial / Photoshoot" },
-  { value: "other", label: "Other" },
-];
+import { useRef, useState } from "react";
+import { BOOKING_EVENT_TYPES as EVENT_TYPES, HONEYPOT_FIELD } from "@/lib/forms/options";
+import { TurnstileWidget, type TurnstileHandle } from "@/components/forms/TurnstileWidget";
 
 const fieldClass =
   "w-full rounded-lg border border-input bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-primary focus:ring-2 focus:ring-primary/20";
@@ -19,9 +11,18 @@ const labelClass = "mb-1.5 block text-sm font-medium text-foreground";
 export function BookingForm() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [token, setToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (!token) {
+      setErrorMessage("Please complete the security check below before sending.");
+      setStatus("error");
+      return;
+    }
+
     setStatus("loading");
     setErrorMessage("");
 
@@ -33,6 +34,8 @@ export function BookingForm() {
       event_type: (form.elements.namedItem("event_type") as HTMLSelectElement).value,
       location: (form.elements.namedItem("location") as HTMLInputElement).value,
       notes: (form.elements.namedItem("notes") as HTMLTextAreaElement).value,
+      [HONEYPOT_FIELD]: (form.elements.namedItem(HONEYPOT_FIELD) as HTMLInputElement).value,
+      turnstileToken: token,
     };
 
     try {
@@ -41,13 +44,25 @@ export function BookingForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      const json = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(json.error ?? "Booking failed");
+      const json = (await res.json().catch(() => ({}))) as { error?: unknown };
+      if (!res.ok) {
+        throw new Error(
+          typeof json.error === "string" ? json.error : "Something went wrong. Please try again.",
+        );
+      }
       setStatus("success");
+      setToken(null);
       form.reset();
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Something went wrong");
+      setErrorMessage(
+        err instanceof TypeError
+          ? "Network error. Please check your connection and try again."
+          : err instanceof Error
+            ? err.message
+            : "Something went wrong",
+      );
       setStatus("error");
+      turnstileRef.current?.reset(); // tokens are single-use
     }
   }
 
@@ -96,6 +111,7 @@ export function BookingForm() {
             name="phone"
             type="tel"
             required
+            maxLength={20}
             className={fieldClass}
             placeholder="+91 98765 43210"
           />
@@ -154,6 +170,24 @@ export function BookingForm() {
           placeholder="Tell me about your look preferences, any references you love, or anything else I should know."
         />
       </div>
+
+      {/* Honeypot: invisible to people, tempting to bots. */}
+      <div
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+      >
+        <label htmlFor="bk-hp">Leave this field empty</label>
+        <input
+          id="bk-hp"
+          name={HONEYPOT_FIELD}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          defaultValue=""
+        />
+      </div>
+
+      <TurnstileWidget ref={turnstileRef} action="booking" onToken={setToken} />
 
       {status === "error" && (
         <p role="alert" className="text-sm text-destructive">

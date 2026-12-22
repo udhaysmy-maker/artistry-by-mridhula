@@ -29,10 +29,9 @@ export async function updateSettings(
         return upsertSetting(key, value);
       }),
     );
-    revalidatePath("/");
-    revalidatePath("/about");
-    revalidatePath("/contact");
-    revalidatePath("/admin/settings");
+    // Business settings (phone, email, socials) feed the layout, footer, CTAs
+    // and structured data on every page — revalidate the whole site.
+    revalidatePath("/", "layout");
     return { error: null, success: true };
   } catch (err) {
     return {

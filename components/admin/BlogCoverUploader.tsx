@@ -79,7 +79,6 @@ export function BlogCoverUploader({
       const file = e.dataTransfer.files[0];
       if (file) void handleFile(file);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 

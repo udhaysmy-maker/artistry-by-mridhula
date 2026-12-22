@@ -3,6 +3,7 @@ import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageHero } from "@/components/ui/PageHero";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { getSettings } from "@/lib/settings";
+import { pickContactPhone, telLink, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Contact & Booking",
@@ -63,17 +64,15 @@ function InstagramIcon() {
 
 export default async function ContactPage() {
   const s = await getSettings();
-  const waPhone = (s.whatsapp || s.phone).replace(/\D/g, "");
-  const waHref = waPhone
-    ? `https://wa.me/${waPhone}?text=Hi%20Viji%2C%20I%20would%20like%20to%20book%20a%20consultation.`
-    : null;
+  const contactPhone = pickContactPhone(s);
+  const waHref = whatsappLink(contactPhone, WHATSAPP_MESSAGES.consultation);
 
   const contactDetails = [
     s.phone && {
       icon: <PhoneIcon />,
       label: "Phone / WhatsApp",
       value: s.phone,
-      href: `tel:${s.phone.replace(/\s/g, "")}`,
+      href: telLink(s.phone),
     },
     s.email && {
       icon: <MailIcon />,
@@ -183,7 +182,7 @@ export default async function ContactPage() {
           </div>
 
           {/* Right — contact form */}
-          <ContactForm />
+          <ContactForm whatsappUrl={whatsappLink(contactPhone)} />
         </div>
       </section>
     </div>

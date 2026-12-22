@@ -1,17 +1,8 @@
 "use client";
 
-import { useState, useId } from "react";
-
-const SERVICES = [
-  "Bridal Makeup",
-  "Reception Makeup",
-  "Engagement Makeup",
-  "Party Makeup",
-  "Hairstyling",
-  "Saree Draping",
-  "Photoshoot Makeup",
-  "Other",
-];
+import { useState, useId, useRef } from "react";
+import { CONTACT_SERVICES as SERVICES, HONEYPOT_FIELD } from "@/lib/forms/options";
+import { TurnstileWidget, type TurnstileHandle } from "@/components/forms/TurnstileWidget";
 
 interface FormState {
   name: string;
@@ -20,6 +11,8 @@ interface FormState {
   eventDate: string;
   service: string;
   message: string;
+  /** Honeypot — hidden from real users; must stay empty. */
+  hp: string;
 }
 
 const EMPTY_FORM: FormState = {
@@ -29,6 +22,7 @@ const EMPTY_FORM: FormState = {
   eventDate: "",
   service: "",
   message: "",
+  hp: "",
 };
 
 type Status = "idle" | "submitting" | "success" | "error"| "rate-limited";
@@ -38,9 +32,12 @@ const fieldClass =
 
 const labelClass = "mb-1.5 block text-sm font-medium text-foreground";
 
-export function ContactForm() {
+export function ContactForm({ whatsappUrl }: { whatsappUrl?: string | null }) {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [status, setStatus] = useState<Status>("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
   const id = useId();
 
   function field(name: keyof FormState) {
@@ -62,7 +59,13 @@ export function ContactForm() {
   async function handleSubmit(e: { preventDefault(): void }) {
     e.preventDefault();
     if (form.message.trim().length < 10) return;
+    if (!token) {
+      setErrorMessage("Please complete the security check below before sending.");
+      setStatus("error");
+      return;
+    }
     setStatus("submitting");
+    setErrorMessage(null);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -74,20 +77,38 @@ export function ContactForm() {
           eventDate: form.eventDate || undefined,
           service: form.service || undefined,
           message: form.message,
+          [HONEYPOT_FIELD]: form.hp,
+          turnstileToken: token,
         }),
       });
       if (res.status === 429) {
         setStatus("rate-limited");
+        turnstileRef.current?.reset();
         return;
       }
       if (!res.ok) {
+        // 422/400/503 carry safe, user-facing strings from our own API.
+        let message: string | null = null;
+        if (res.status === 422 || res.status === 400 || res.status === 503) {
+          try {
+            const json = (await res.json()) as { message?: unknown };
+            if (typeof json.message === "string") message = json.message;
+          } catch {
+            /* fall back to the generic message */
+          }
+        }
+        setErrorMessage(message);
         setStatus("error");
+        turnstileRef.current?.reset(); // tokens are single-use
         return;
       }
       setStatus("success");
       setForm(EMPTY_FORM);
+      setToken(null);
     } catch {
+      setErrorMessage(null);
       setStatus("error");
+      turnstileRef.current?.reset();
     }
   }
 
@@ -148,7 +169,7 @@ export function ContactForm() {
             id={`${id}-phone`}
             type="tel"
             required
-            maxLength={15}
+            maxLength={20}
             autoComplete="tel"
             placeholder="+91 98765 43210"
             className={fieldClass}
@@ -226,10 +247,40 @@ export function ContactForm() {
         )}
       </div>
 
+      {/* Honeypot: invisible to people, tempting to bots. */}
+      <div
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+      >
+        <label htmlFor={`${id}-hp`}>Leave this field empty</label>
+        <input
+          {...field("hp")}
+          id={`${id}-hp`}
+          name={HONEYPOT_FIELD}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
+
+      <TurnstileWidget ref={turnstileRef} action="contact" onToken={setToken} />
+
       {status === "error" && (
         <p role="alert" className="text-sm text-amber-600">
-          Something went wrong. Please try again or{" "}
-          <a href="https://wa.me/919884988335" className="underline underline-offset-2">reach out on WhatsApp</a>.
+          {errorMessage ?? (
+            <>
+              Something went wrong. Please try again
+              {whatsappUrl && (
+                <>
+                  {" "}or{" "}
+                  <a href={whatsappUrl} className="underline underline-offset-2">
+                    reach out on WhatsApp
+                  </a>
+                </>
+              )}
+              .
+            </>
+          )}
         </p>
       )}
       {status === "rate-limited" && (

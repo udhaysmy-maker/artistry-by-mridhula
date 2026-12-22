@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getSettings } from "@/lib/settings";
+import { pickContactPhone, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
 
 function WhatsAppIcon() {
   return (
@@ -15,7 +17,10 @@ function WhatsAppIcon() {
   );
 }
 
-export function CTASection() {
+export async function CTASection() {
+  const settings = await getSettings();
+  const waHref = whatsappLink(pickContactPhone(settings), WHATSAPP_MESSAGES.consultation);
+
   return (
     <section className="mx-auto max-w-4xl px-5 py-20 text-center">
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
@@ -31,15 +36,17 @@ export function CTASection() {
       </p>
 
       <div className="mt-8 flex flex-wrap justify-center gap-4">
-        <a
-          href="https://wa.me/919884988335?text=Hi%20Viji%2C%20I%20would%20like%20to%20book%20a%20consultation."
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-7 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          <WhatsAppIcon />
-          Book on WhatsApp
-        </a>
+        {waHref && (
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-7 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            <WhatsAppIcon />
+            Book on WhatsApp
+          </a>
+        )}
         <Link
           href="/contact"
           className="inline-flex items-center rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"

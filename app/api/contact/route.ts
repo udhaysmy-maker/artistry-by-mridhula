@@ -1,114 +1,137 @@
 import type { NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { checkRateLimit } from "@/lib/rate-limit";
+import {
+  checkIpRateLimit,
+  checkRateLimit,
+  getClientIp,
+} from "@/lib/rate-limit";
 import type { InsertPayload } from "@/lib/supabase/types";
-import { sendTelegramAlert } from "@/lib/telegram";
+import { CONTACT_SERVICES, HONEYPOT_FIELD } from "@/lib/forms/options";
+import { turnstileFailureResponse, verifyTurnstile } from "@/lib/turnstile";
+import {
+  asRecord,
+  collectErrors,
+  parseEmail,
+  parseEventDate,
+  parseIndianPhone,
+  parseOneOf,
+  parseText,
+  readJsonBody,
+} from "@/lib/validation";
 
-interface ContactPayload {
-  name: string;
-  phone: string;
-  email: string;
-  eventDate?: string;
-  service?: string;
-  message: string;
-}
+const IP_MAX_PER_HOUR = 5;
+const EMAIL_MAX_PER_HOUR = 3;
 
-function validate(body: unknown): {
-  data: ContactPayload | null;
-  errors: string[];
-} {
-  if (!body || typeof body !== "object") {
-    return { data: null, errors: ["Invalid request body"] };
-  }
-
-  const b = body as Record<string, unknown>;
-  const errors: string[] = [];
-
-  const name = typeof b.name === "string" ? b.name.trim() : "";
-  const phone = typeof b.phone === "string" ? b.phone.trim() : "";
-  const email = typeof b.email === "string" ? b.email.trim() : "";
-  const message = typeof b.message === "string" ? b.message.trim() : "";
-  const eventDate =
-    typeof b.eventDate === "string" ? b.eventDate.trim() : undefined;
-  const service =
-    typeof b.service === "string" ? b.service.trim() : undefined;
-
-  if (!name || name.length > 100) errors.push("Valid name is required (max 100 characters)");
-  if (!phone || phone.length > 20) errors.push("Valid phone number is required");
-  if (!email || !email.includes("@") || email.length > 255)
-    errors.push("Valid email address is required");
-  if (!message || message.length < 10 || message.length > 2000)
-    errors.push("Message must be between 10 and 2000 characters");
-  if (eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(eventDate))
-    errors.push("Event date must be in YYYY-MM-DD format");
-
-  if (errors.length > 0) return { data: null, errors };
-
-  return {
-    data: { name, phone, email, message, eventDate, service },
-    errors: [],
-  };
+function failure(message: string, status: number, errors?: string[]) {
+  return Response.json(errors ? { message, errors } : { message }, { status });
 }
 
 export async function POST(request: NextRequest) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  // 1. Parse (size-capped) JSON body — never throws.
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) {
+    return failure(
+      parsed.status === 413 ? "Request is too large" : "Invalid request",
+      parsed.status,
+    );
+  }
+  const body = asRecord(parsed.body);
+  if (!body) return failure("Invalid request", 400);
+
+  // 2. Honeypot. Real users never see/fill this field. Bots get a normal-looking
+  //    success response (so they don't adapt) but nothing is stored.
+  const honeypot = body[HONEYPOT_FIELD];
+  if (honeypot !== undefined && honeypot !== null && honeypot !== "") {
     return Response.json(
-      { message: "Invalid JSON in request body" },
-      { status: 400 },
+      { message: "Message received. We'll be in touch within 24 hours." },
+      { status: 201 },
     );
   }
 
-  const { data, errors } = validate(body);
-  if (!data) {
-    return Response.json({ message: errors[0], errors }, { status: 422 });
+  // 3. Field validation.
+  const fields = {
+    name: parseText(body.name, { label: "Name", required: true, max: 100 }),
+    phone: parseIndianPhone(body.phone),
+    email: parseEmail(body.email),
+    message: parseText(body.message, {
+      label: "Message",
+      required: true,
+      min: 10,
+      max: 2000,
+      multiline: true,
+    }),
+    eventDate: parseEventDate(body.eventDate),
+    service: parseOneOf(body.service, CONTACT_SERVICES, { label: "Service" }),
+  };
+  const errors = collectErrors(fields);
+  if (errors.length > 0) return failure(errors[0], 422, errors);
+
+  // TypeScript can't narrow the object of results, so re-check individually.
+  if (
+    !fields.name.ok || !fields.phone.ok || !fields.email.ok ||
+    !fields.message.ok || !fields.eventDate.ok || !fields.service.ok
+  ) {
+    return failure("Invalid request", 422);
+  }
+  const data = {
+    name: fields.name.value as string,
+    phone: fields.phone.value,
+    email: fields.email.value,
+    message: fields.message.value as string,
+    eventDate: fields.eventDate.value,
+    service: fields.service.value,
+  };
+
+  // 4. IP rate limit (cheap, before the external Turnstile call).
+  const ip = getClientIp(request);
+  const ipLimit = await checkIpRateLimit({ scope: "contact", ip, maxPerHour: IP_MAX_PER_HOUR });
+  if (ipLimit.limited) {
+    return failure("Too many submissions. Please try again later.", 429);
   }
 
+  // 5. Turnstile — verified server-side before anything is written.
+  const turnstile = await verifyTurnstile({
+    token: body.turnstileToken,
+    action: "contact",
+    remoteIp: ip && ip !== "dev-local" ? ip : null,
+  });
+  if (!turnstile.ok) {
+    const { status, message } = turnstileFailureResponse(turnstile.reason);
+    return failure(message, status);
+  }
+
+  // 6. Per-email rate limit (existing layer).
   const { limited } = await checkRateLimit({
     table: "contact_messages",
     field: "email",
     value: data.email,
-    maxPerHour: 3,
+    maxPerHour: EMAIL_MAX_PER_HOUR,
   });
   if (limited) {
-    return Response.json(
-      { message: "Too many submissions. Please try again later." },
-      { status: 429 },
-    );
+    return failure("Too many submissions. Please try again later.", 429);
   }
 
-  const supabase = createSupabaseServerClient();
-
+  // 7. Save.
   const payload: InsertPayload<"contact_messages"> = {
     name: data.name,
     phone: data.phone,
     email: data.email,
     message: data.message,
-    event_date: data.eventDate || null,
-    service: data.service || null,
+    event_date: data.eventDate,
+    service: data.service,
   };
 
-  const { error } = await supabase.from("contact_messages").insert(payload);
-
-  if (error) {
-    console.error("[contact/route] Supabase insert error:", error.message);
-    return Response.json(
-      { message: "Unable to send your message. Please try again." },
-      { status: 500 },
-    );
+  try {
+    const supabase = createSupabaseServerClient();
+    const { error } = await supabase.from("contact_messages").insert(payload);
+    if (error) {
+      console.error("[contact] insert failed:", error.code, error.message);
+      return failure("Unable to send your message. Please try again.", 500);
+    }
+  } catch (err) {
+    console.error("[contact] insert threw:", err instanceof Error ? err.message : err);
+    return failure("Unable to send your message. Please try again.", 500);
   }
-
-  await sendTelegramAlert(
-    `💬 <b>New Message</b>\n\n` +
-    `👤 <b>${data.name}</b>\n` +
-    `📞 ${data.phone}\n` +
-    `📧 ${data.email}\n` +
-    (data.service ? `💄 Service: ${data.service}\n` : "") +
-    (data.eventDate ? `📅 Event: ${data.eventDate}\n` : "") +
-    `\n${data.message}`
-  );
 
   return Response.json(
     { message: "Message received. We'll be in touch within 24 hours." },

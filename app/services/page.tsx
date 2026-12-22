@@ -4,6 +4,7 @@ import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageHero } from "@/components/ui/PageHero";
 import { ServiceCard } from "@/components/ui/ServiceCard";
 import { getSettings } from "@/lib/settings";
+import { pickContactPhone, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Services & Pricing",
@@ -286,10 +287,7 @@ const services = [
 
 export default async function ServicesPage() {
   const s = await getSettings();
-  const waPhone = (s.whatsapp || s.phone).replace(/\D/g, "");
-  const waHref = waPhone
-    ? `https://wa.me/${waPhone}?text=Hi%20Mridhula%2C%20I%27d%20like%20to%20discuss%20a%20custom%20package.`
-    : "https://wa.me/";
+  const waHref = whatsappLink(pickContactPhone(s), WHATSAPP_MESSAGES.customPackage);
   return (
     <div>
       <BreadcrumbJsonLd
@@ -339,14 +337,16 @@ export default async function ServicesPage() {
             >
               Request a Quote
             </Link>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-7 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-            >
-              Chat on WhatsApp
-            </a>
+            {waHref && (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-7 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+              >
+                Chat on WhatsApp
+              </a>
+            )}
           </div>
         </div>
       </section>

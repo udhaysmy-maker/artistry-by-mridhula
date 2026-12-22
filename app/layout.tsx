@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer";
 import { WhatsAppButtonServer } from "@/components/home/WhatsAppButtonServer";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
+import { getSettings } from "@/lib/settings";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://artistrybymridhula.com";
@@ -96,63 +97,71 @@ export const metadata: Metadata = {
   },
 };
 
-const localBusinessJsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": ["LocalBusiness", "BeautySalon"],
-      "@id": `${BASE_URL}/#business`,
-      name: "Artistry by Mridhula",
-      description:
-        "Professional bridal makeup artist in Chennai offering wedding makeup, engagement looks, and special occasion artistry.",
-      url: BASE_URL,
-      telephone: process.env.NEXT_PUBLIC_PHONE || "+91 9884988335",
-      email: process.env.NEXT_PUBLIC_EMAIL ?? "",
-      image: "https://www.artistrybymridhula.com/about-2.png",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Chennai",
-        addressRegion: "Tamil Nadu",
-        addressCountry: "IN",
-      },
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: 13.0827,
-        longitude: 80.2707,
-      },
-      openingHoursSpecification: [
-        {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday",
-          ],
-          opens: "09:00",
-          closes: "20:00",
-        },
-      ],
-      priceRange: "₹₹₹",
-      sameAs: [
-        process.env.NEXT_PUBLIC_INSTAGRAM_URL ||
-          (process.env.NEXT_PUBLIC_INSTAID
-            ? `https://www.instagram.com/${process.env.NEXT_PUBLIC_INSTAID.replace(/^@/, "")}/`
-            : undefined),
-        process.env.NEXT_PUBLIC_FACEBOOK_URL,
-      ].filter(Boolean),
-    },
-  ],
-};
+/**
+ * LocalBusiness structured data. Phone, email and social profiles come from the
+ * business settings (admin → Settings) — the same source as every CTA — so the
+ * metadata can never disagree with what visitors see. Empty values are omitted.
+ */
+async function buildLocalBusinessJsonLd() {
+  const s = await getSettings();
+  const sameAs = [s.instagram_url, s.facebook_url, s.youtube_url]
+    .map((u) => u.trim())
+    .filter(Boolean);
 
-export default function RootLayout({
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["LocalBusiness", "BeautySalon"],
+        "@id": `${BASE_URL}/#business`,
+        name: s.business_name || "Artistry by Mridhula",
+        description:
+          "Professional bridal makeup artist in Chennai offering wedding makeup, engagement looks, and special occasion artistry.",
+        url: BASE_URL,
+        ...(s.phone.trim() && { telephone: s.phone.trim() }),
+        ...(s.email.trim() && { email: s.email.trim() }),
+        image: "https://www.artistrybymridhula.com/about-2.png",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Chennai",
+          addressRegion: "Tamil Nadu",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 13.0827,
+          longitude: 80.2707,
+        },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday",
+            ],
+            opens: "09:00",
+            closes: "20:00",
+          },
+        ],
+        priceRange: "₹₹₹",
+        ...(sameAs.length > 0 && { sameAs }),
+      },
+    ],
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const localBusinessJsonLd = await buildLocalBusinessJsonLd();
+
   return (
     <html
       lang="en"

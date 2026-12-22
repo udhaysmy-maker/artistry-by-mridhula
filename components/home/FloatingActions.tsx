@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { telLink, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
 
 function WhatsAppIcon() {
   return (
@@ -63,7 +64,8 @@ export function FloatingActions({ phone = "", email = "", instagramUrl = "" }: P
       visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none",
     ].join(" ");
 
-  const rawPhone = phone.replace(/\D/g, "");
+  const callHref = telLink(phone);
+  const waHref = whatsappLink(phone, WHATSAPP_MESSAGES.consultation);
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-3">
@@ -89,9 +91,9 @@ export function FloatingActions({ phone = "", email = "", instagramUrl = "" }: P
         </a>
       )}
 
-      {phone && (
+      {callHref && (
         <a
-          href={`tel:${rawPhone}`}
+          href={callHref}
           aria-label="Call us"
           className={btn("bg-primary")}
         >
@@ -99,9 +101,9 @@ export function FloatingActions({ phone = "", email = "", instagramUrl = "" }: P
         </a>
       )}
 
-      {phone && (
+      {waHref && (
         <a
-          href={`https://wa.me/${rawPhone}?text=Hi%20Viji%2C%20I%20would%20like%20to%20book%20a%20consultation.`}
+          href={waHref}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"

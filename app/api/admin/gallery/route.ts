@@ -1,7 +1,6 @@
-import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createSupabaseServerClientFromCookies } from "@/lib/supabase/ssr";
+import { getAdminUser } from "@/lib/admin/auth";
 import { processGalleryImage } from "@/lib/images/process";
 
 export const maxDuration = 60;
@@ -11,10 +10,9 @@ const ALLOWED_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/we
 
 export async function POST(request: NextRequest) {
   try {
-    const cookieStore = await cookies();
-    const authClient = createSupabaseServerClientFromCookies(cookieStore);
-    const { data: { user } } = await authClient.auth.getUser();
-    if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    if (!(await getAdminUser())) {
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
     let formData: FormData;
     try {

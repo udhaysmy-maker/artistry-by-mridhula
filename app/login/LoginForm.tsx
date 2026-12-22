@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/ssr";
 import Link from "next/link";
+import { safeAdminRedirect } from "@/lib/admin/redirect";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -12,7 +13,9 @@ export function LoginForm() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/admin";
+  // Only same-origin /admin paths are honoured; anything else becomes /admin.
+  const next = safeAdminRedirect(searchParams.get("next"));
+  const forbidden = searchParams.get("error") === "forbidden";
 
   async function handleSubmit(e: { preventDefault(): void }) {
     e.preventDefault();
@@ -81,6 +84,12 @@ export function LoginForm() {
             placeholder="Enter your password"
           />
         </div>
+
+        {forbidden && !error && (
+          <p role="alert" className="text-sm text-destructive">
+            This account is not authorised to access the admin area.
+          </p>
+        )}
 
         {error && (
           <p role="alert" className="text-sm text-destructive">

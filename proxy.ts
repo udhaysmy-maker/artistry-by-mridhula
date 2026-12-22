@@ -1,6 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { isAuthorisedAdmin } from "@/lib/admin/allowlist";
+
+// NOTE: this proxy deliberately matches /admin/* only. Matching /api/admin/*
+// would make Next buffer (and truncate at 10 MB) the multipart image uploads,
+// so the admin API routes authorise themselves via getAdminUser().
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -41,9 +46,14 @@ export async function proxy(request: NextRequest) {
     // Treat as unauthenticated and clear stale cookies below.
   }
 
-  if (!user) {
+  // Authenticated is not enough: the user must be on the ADMIN_EMAILS
+  // allowlist with a confirmed email (fails closed if ADMIN_EMAILS is unset).
+  const authorised = isAuthorisedAdmin(user);
+
+  if (!user || !authorised) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
+    if (user && !authorised) loginUrl.searchParams.set("error", "forbidden");
     const redirectResponse = NextResponse.redirect(loginUrl);
 
     // Clear stale Supabase auth cookies so the login page starts clean
