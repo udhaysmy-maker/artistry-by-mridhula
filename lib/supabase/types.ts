@@ -134,6 +134,10 @@ export type Database = {
       };
       contact_messages: {
         Row: {
+          admin_notes: string | null;
+          lead_source: string;
+          status: string;
+          updated_at: string | null;
           created_at: string;
           email: string;
           event_date: string | null;
@@ -144,6 +148,10 @@ export type Database = {
           service: string | null;
         };
         Insert: {
+          admin_notes?: string | null;
+          lead_source?: string;
+          status?: string;
+          updated_at?: string | null;
           created_at?: string;
           email: string;
           event_date?: string | null;
@@ -154,6 +162,10 @@ export type Database = {
           service?: string | null;
         };
         Update: {
+          admin_notes?: string | null;
+          lead_source?: string;
+          status?: string;
+          updated_at?: string | null;
           created_at?: string;
           email?: string;
           event_date?: string | null;
@@ -167,6 +179,9 @@ export type Database = {
       };
       bookings: {
         Row: {
+          admin_notes: string | null;
+          lead_source: string;
+          updated_at: string | null;
           created_at: string;
           event_date: string | null;
           event_type: string | null;
@@ -178,6 +193,9 @@ export type Database = {
           status: string;
         };
         Insert: {
+          admin_notes?: string | null;
+          lead_source?: string;
+          updated_at?: string | null;
           created_at?: string;
           event_date?: string | null;
           event_type?: string | null;
@@ -189,6 +207,9 @@ export type Database = {
           status?: string;
         };
         Update: {
+          admin_notes?: string | null;
+          lead_source?: string;
+          updated_at?: string | null;
           created_at?: string;
           event_date?: string | null;
           event_type?: string | null;

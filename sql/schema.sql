@@ -44,10 +44,21 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   name       TEXT NOT NULL,
   phone      TEXT NOT NULL,
   email      TEXT NOT NULL,
-  event_date TEXT,
+  event_date DATE,
   service    TEXT,
   message    TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  -- Lead management (Phase 3; see add_lead_management.sql)
+  status      TEXT NOT NULL DEFAULT 'new'
+                CONSTRAINT contact_messages_status_check
+                CHECK (status IN ('new', 'contacted', 'follow_up', 'converted', 'not_interested')),
+  admin_notes TEXT
+                CONSTRAINT contact_messages_admin_notes_len
+                CHECK (admin_notes IS NULL OR char_length(admin_notes) <= 5000),
+  lead_source TEXT NOT NULL DEFAULT 'website'
+                CONSTRAINT contact_messages_lead_source_check
+                CHECK (lead_source IN ('website', 'instagram', 'google', 'whatsapp', 'referral', 'other')),
+  updated_at  TIMESTAMPTZ
 );
 
 CREATE TABLE IF NOT EXISTS bookings (
@@ -60,7 +71,15 @@ CREATE TABLE IF NOT EXISTS bookings (
   notes      TEXT,
   status     TEXT NOT NULL DEFAULT 'pending'
                CHECK (status IN ('pending', 'confirmed', 'completed', 'cancelled')),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  -- Lead management (Phase 3; "notes" above is the CUSTOMER's note, admin_notes is internal)
+  admin_notes TEXT
+                CONSTRAINT bookings_admin_notes_len
+                CHECK (admin_notes IS NULL OR char_length(admin_notes) <= 5000),
+  lead_source TEXT NOT NULL DEFAULT 'website'
+                CONSTRAINT bookings_lead_source_check
+                CHECK (lead_source IN ('website', 'instagram', 'google', 'whatsapp', 'referral', 'other')),
+  updated_at  TIMESTAMPTZ
 );
 
 CREATE TABLE IF NOT EXISTS settings (
@@ -100,6 +119,9 @@ CREATE INDEX IF NOT EXISTS blogs_slug_idx           ON blogs (slug);
 CREATE INDEX IF NOT EXISTS gallery_items_cat_idx   ON gallery_items (category);
 CREATE INDEX IF NOT EXISTS bookings_status_idx     ON bookings (status);
 CREATE INDEX IF NOT EXISTS bookings_created_at_idx ON bookings (created_at DESC);
+CREATE INDEX IF NOT EXISTS bookings_event_date_idx ON bookings (event_date);
+CREATE INDEX IF NOT EXISTS contact_messages_status_idx     ON contact_messages (status);
+CREATE INDEX IF NOT EXISTS contact_messages_created_at_idx ON contact_messages (created_at DESC);
 
 
 -- ─── ROW LEVEL SECURITY ───────────────────────────────────────
@@ -154,21 +176,16 @@ CREATE POLICY "Service role full products"
   USING (auth.role() = 'service_role')
   WITH CHECK (auth.role() = 'service_role');
 
--- CONTACT MESSAGES: public insert only, service-role full access
-CREATE POLICY "Public insert messages"
-  ON contact_messages FOR INSERT
-  WITH CHECK (true);
-
+-- CONTACT MESSAGES: service-role only. Leads are inserted by the server (service
+-- role, bypasses RLS) after Turnstile/validation/rate limiting — there is
+-- deliberately NO public INSERT policy (it would let anyone with the anon key
+-- bypass those checks).
 CREATE POLICY "Service role full messages"
   ON contact_messages FOR ALL
   USING (auth.role() = 'service_role')
   WITH CHECK (auth.role() = 'service_role');
 
--- BOOKINGS: public insert only, service-role full access
-CREATE POLICY "Public insert bookings"
-  ON bookings FOR INSERT
-  WITH CHECK (true);
-
+-- BOOKINGS: service-role only (no public INSERT policy — see above)
 CREATE POLICY "Service role full bookings"
   ON bookings FOR ALL
   USING (auth.role() = 'service_role')
