@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useRef, useState } from "react";
 import { saveContactLead } from "@/app/admin/messages/actions";
 import { saveBookingLead } from "@/app/admin/bookings/actions";
 import {
   LEAD_SOURCES,
   LEAD_SOURCE_LABELS,
   NOTES_MAX,
+  type LeadFormState,
 } from "@/lib/leads";
 
 interface Props {
@@ -18,18 +19,53 @@ interface Props {
   statuses: ReadonlyArray<{ value: string; label: string }>;
 }
 
+const SAVE_TIMEOUT_MS = 20000;
+const IDLE: LeadFormState = { error: null, success: false };
+
 const fieldClass =
   "w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20";
 const labelClass = "mb-1.5 block text-sm font-medium text-foreground";
 
 export function LeadManageForm({ kind, id, status, source, notes, statuses }: Props) {
-  const [state, formAction, isPending] = useActionState(
-    kind === "contact" ? saveContactLead : saveBookingLead,
-    { error: null, success: false },
-  );
+  const save = kind === "contact" ? saveContactLead : saveBookingLead;
+  const [state, setState] = useState<LeadFormState>(IDLE);
+  // Pending state is owned here (not useTransition/useActionState): those tie
+  // the button to the router's transition and it could stay on "Saving…" after
+  // the server had already replied.
+  const [isPending, setPending] = useState(false);
+  // Synchronous guard: blocks a second submit before React has re-rendered
+  // the disabled button (double-click / Enter held down).
+  const inFlight = useRef(false);
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const formData = new FormData(e.currentTarget);
+    setState(IDLE);
+    setPending(true);
+    try {
+      // Safety net: never leave the button disabled if the reply is lost.
+      const result = await Promise.race([
+        save(IDLE, formData),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("timeout")), SAVE_TIMEOUT_MS),
+        ),
+      ]);
+      setState({ ...result });
+    } catch {
+      setState({
+        error: "Could not confirm the save. Check your connection, then reload to see the current values.",
+        success: false,
+      });
+    } finally {
+      inFlight.current = false;
+      setPending(false);
+    }
+  }
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form onSubmit={onSubmit} className="space-y-5">
       <input type="hidden" name="id" value={id} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
