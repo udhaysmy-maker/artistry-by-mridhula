@@ -3,6 +3,7 @@
 import { useState, useId, useRef } from "react";
 import { CONTACT_SERVICES as SERVICES, HONEYPOT_FIELD } from "@/lib/forms/options";
 import { TurnstileWidget, type TurnstileHandle } from "@/components/forms/TurnstileWidget";
+import { allowlisted, trackEvent } from "@/lib/analytics";
 
 interface FormState {
   name: string;
@@ -101,6 +102,13 @@ export function ContactForm({ whatsappUrl }: { whatsappUrl?: string | null }) {
         setStatus("error");
         turnstileRef.current?.reset(); // tokens are single-use
         return;
+      }
+      // GA4: only after the API confirmed success. Skipped if the hidden honeypot
+      // was filled (the server silently discards those, e.g. browser autofill).
+      // Only the fixed-list service is sent — never any personal data.
+      if (!form.hp) {
+        const service = allowlisted(form.service, SERVICES);
+        trackEvent("generate_lead", { form_name: "contact_enquiry", ...(service && { service }) });
       }
       setStatus("success");
       setForm(EMPTY_FORM);

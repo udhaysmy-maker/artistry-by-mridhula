@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { BOOKING_EVENT_TYPES as EVENT_TYPES, HONEYPOT_FIELD } from "@/lib/forms/options";
 import { TurnstileWidget, type TurnstileHandle } from "@/components/forms/TurnstileWidget";
+import { allowlisted, trackEvent } from "@/lib/analytics";
 
 const fieldClass =
   "w-full rounded-lg border border-input bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-primary focus:ring-2 focus:ring-primary/20";
@@ -49,6 +50,12 @@ export function BookingForm() {
         throw new Error(
           typeof json.error === "string" ? json.error : "Something went wrong. Please try again.",
         );
+      }
+      // GA4: only after the API confirmed success (and not for honeypot hits).
+      // Only the fixed-list event type is sent — never any personal data.
+      if (!data[HONEYPOT_FIELD]) {
+        const eventType = allowlisted(data.event_type, EVENT_TYPES.map((t) => t.value));
+        trackEvent("booking_request", { form_name: "booking", ...(eventType && { event_type: eventType }) });
       }
       setStatus("success");
       setToken(null);
