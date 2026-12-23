@@ -1,4 +1,11 @@
 import Link from "next/link";
+import { SERVICES, servicePath } from "@/lib/services";
+
+/** Landing page for a tile, matched by service name (undefined if it has none). */
+function landingHref(title: string): string | undefined {
+  const match = SERVICES.find((svc) => svc.name === title);
+  return match ? servicePath(match.slug) : undefined;
+}
 
 const services = [
   {
@@ -78,20 +85,36 @@ export function ServicesPreview() {
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {services.map((s) => (
-          <div
-            key={s.title}
-            className="rounded-2xl border border-border bg-card p-8 text-center transition-shadow hover:shadow-lg"
-          >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-secondary text-primary">
-              {s.icon}
+        {services.map((s) => {
+          const href = landingHref(s.title);
+          const tileClass =
+            "rounded-2xl border border-border bg-card p-8 text-center transition-shadow hover:shadow-lg";
+          const body = (
+            <>
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-secondary text-primary">
+                {s.icon}
+              </div>
+              <h3 className="mt-5 font-serif text-xl font-semibold text-foreground">
+                {s.title}
+              </h3>
+              <p className="mt-3 text-sm text-muted-foreground">{s.desc}</p>
+            </>
+          );
+          return href ? (
+            <Link
+              key={s.title}
+              href={href}
+              aria-label={`${s.title} — view service details`}
+              className={`block ${tileClass}`}
+            >
+              {body}
+            </Link>
+          ) : (
+            <div key={s.title} className={tileClass}>
+              {body}
             </div>
-            <h3 className="mt-5 font-serif text-xl font-semibold text-foreground">
-              {s.title}
-            </h3>
-            <p className="mt-3 text-sm text-muted-foreground">{s.desc}</p>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="mt-10 text-center">

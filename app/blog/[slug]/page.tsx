@@ -145,7 +145,6 @@ export default async function BlogPostPage({
     description: post.excerpt ?? undefined,
     image: post.cover_image ?? undefined,
     datePublished: post.published_at,
-    dateModified: post.created_at,
     wordCount: post.content.trim().split(/\s+/).filter(Boolean).length,
     author: {
       "@type": "Person",
@@ -159,7 +158,9 @@ export default async function BlogPostPage({
       name: SITE_NAME,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/favicon.png`,
+        url: `${SITE_URL}/logo.png`,
+        width: 612,
+        height: 408,
       },
     },
     mainEntityOfPage: {

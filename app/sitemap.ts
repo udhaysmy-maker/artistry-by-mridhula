@@ -5,53 +5,47 @@ import { SERVICES, servicePath } from "@/lib/services";
 
 export const revalidate = 3600;
 
+// lastModified is only set where a genuine date exists (blog publish date).
+// Static and service pages have no tracked modification date, so it is omitted.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: BASE_URL,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,
     },
     {
       url: `${BASE_URL}/about`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${BASE_URL}/services`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${BASE_URL}/gallery`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${BASE_URL}/blog`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.7,
     },
     {
       url: `${BASE_URL}/products`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
       url: `${BASE_URL}/contact`,
-      lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.7,
     },
     {
       url: `${BASE_URL}/book`,
-      lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.8,
     },
@@ -59,7 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const serviceRoutes: MetadataRoute.Sitemap = SERVICES.map((s) => ({
     url: `${BASE_URL}${servicePath(s.slug)}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.85,
   }));

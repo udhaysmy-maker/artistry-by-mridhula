@@ -26,7 +26,13 @@ const PROVIDER = {
   name: SITE_NAME,
 };
 
-const AREA_SERVED = { "@type": "City" as const, name: "Chennai" };
+// Same coverage as the site-wide LocalBusiness (app/layout.tsx).
+const AREA_SERVED = [
+  { "@type": "City" as const, name: "Chennai" },
+  { "@type": "State" as const, name: "Tamil Nadu" },
+  { "@type": "City" as const, name: "Bangalore" },
+  { "@type": "City" as const, name: "Tirupati" },
+];
 
 const serviceJsonLd = {
   "@context": "https://schema.org",
