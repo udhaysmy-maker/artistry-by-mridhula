@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageHero } from "@/components/ui/PageHero";
-import { ServiceDirectory } from "@/components/services/ServiceDirectory";
 import { ServiceCard } from "@/components/ui/ServiceCard";
 import { getSettings } from "@/lib/settings";
 import { pickContactPhone, whatsappLink, WHATSAPP_MESSAGES } from "@/lib/contact";
 import { BUSINESS_ID, SITE_NAME, pageMetadata } from "@/lib/site";
+import { SERVICES, servicePath } from "@/lib/services";
 
 export const revalidate = 1800;
 
@@ -286,6 +286,12 @@ const services = [
   },
 ];
 
+/** Landing page for a service card, matched by name (undefined if it has none). */
+function landingHref(title: string): string | undefined {
+  const match = SERVICES.find((svc) => svc.name === title);
+  return match ? servicePath(match.slug) : undefined;
+}
+
 export default async function ServicesPage() {
   const s = await getSettings();
   const waHref = whatsappLink(pickContactPhone(s), WHATSAPP_MESSAGES.customPackage);
@@ -309,8 +315,6 @@ export default async function ServicesPage() {
         subtitle="Every service includes a personal consultation. Pricing may vary based on location, event duration, and group size."
       />
 
-      <ServiceDirectory />
-
       <div className="mx-auto max-w-6xl px-5 pb-8">
         <h2 className="font-serif text-3xl font-semibold text-foreground">
           Service details &amp; pricing
@@ -320,7 +324,11 @@ export default async function ServicesPage() {
       <section className="mx-auto max-w-6xl px-5 pb-16">
         <div className="grid gap-8 md:grid-cols-2">
           {services.map((s) => (
-            <ServiceCard key={s.title} {...s} />
+            <ServiceCard
+              key={s.title}
+              {...s}
+              detailsHref={landingHref(s.title)}
+            />
           ))}
         </div>
       </section>

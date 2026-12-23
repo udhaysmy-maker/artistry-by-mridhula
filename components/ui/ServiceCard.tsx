@@ -5,6 +5,8 @@ export interface ServiceCardProps {
   description: string;
   benefits: string[];
   process: string[];
+  /** Dedicated landing page for this service, when one exists. */
+  detailsHref?: string;
 }
 
 export function ServiceCard({
@@ -12,12 +14,19 @@ export function ServiceCard({
   description,
   benefits,
   process,
+  detailsHref,
 }: ServiceCardProps) {
   return (
     <article className="flex flex-col rounded-3xl border border-border bg-card">
       <div className="border-b border-border px-8 py-6">
         <h2 className="font-serif text-2xl font-semibold text-foreground">
-          {title}
+          {detailsHref ? (
+            <Link href={detailsHref} className="hover:text-primary">
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </h2>
       </div>
 
@@ -56,8 +65,18 @@ export function ServiceCard({
           </ol>
         </div>
 
+        {detailsHref && (
+          <Link
+            href={detailsHref}
+            aria-label={`View service details: ${title}`}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+          >
+            View Service Details <span aria-hidden="true">&rarr;</span>
+          </Link>
+        )}
+
         <Link
-          href="/contact"
+          href={detailsHref ?? "/contact"}
           className="mt-auto inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
         >
           Book Consultation
