@@ -24,6 +24,8 @@ import { TableOfContents } from "@/components/blog/TableOfContents";
 import { SocialShare } from "@/components/blog/SocialShare";
 import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
 import { ConsultationCTA } from "@/components/blog/ConsultationCTA";
+import { RelatedServices } from "@/components/blog/RelatedServices";
+import { getRelatedServices } from "@/lib/blog/relatedServices";
 import { NewsletterSignup } from "@/components/blog/NewsletterSignup";
 import {
   ARTIST_NAME,
@@ -222,6 +224,9 @@ export default async function BlogPostPage({
 
             {/* FAQ */}
             <ArticleFAQ faqs={inlineFAQs.length > 0 ? inlineFAQs : undefined} />
+
+            {/* Related services (omitted when no service is relevant) */}
+            <RelatedServices services={getRelatedServices(post)} />
 
             {/* Consultation CTA */}
             <ConsultationCTA />
