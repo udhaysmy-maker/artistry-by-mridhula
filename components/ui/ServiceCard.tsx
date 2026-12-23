@@ -76,7 +76,7 @@ export function ServiceCard({
         )}
 
         <Link
-          href={detailsHref ?? "/contact"}
+          href="/contact"
           className="mt-auto inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
         >
           Book Consultation
