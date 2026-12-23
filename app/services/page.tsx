@@ -11,11 +11,9 @@ import { SERVICES, servicePath } from "@/lib/services";
 export const revalidate = 1800;
 
 export const metadata: Metadata = pageMetadata({
-  title: "Services & Pricing",
+  title: "Makeup Services in Chennai",
   description:
-    "Bridal makeup, reception, engagement, hairstyling, saree draping and photoshoot makeup services in Chennai by Artistry by Mridhula.",
-  socialDescription:
-    "Bridal makeup, reception, engagement, hairstyling, saree draping and photoshoot makeup services in Chennai.",
+    "Explore bridal makeup, reception, engagement, party makeup, hairstyling and saree draping services in Chennai. Contact us to discuss your occasion and booking.",
   path: "/services",
 });
 
@@ -317,13 +315,13 @@ export default async function ServicesPage() {
       />
       <PageHero
         eyebrow="Services"
-        title="Artistry for every occasion"
+        title="Professional Makeup Services in Chennai"
         subtitle="Every service includes a personal consultation. Pricing may vary based on location, event duration, and group size."
       />
 
       <div className="mx-auto max-w-6xl px-5 pb-8">
         <h2 className="font-serif text-3xl font-semibold text-foreground">
-          Service details &amp; pricing
+          Service details
         </h2>
       </div>
 

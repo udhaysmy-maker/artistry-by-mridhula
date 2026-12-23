@@ -26,6 +26,7 @@ import { ArticleFAQ } from "@/components/blog/ArticleFAQ";
 import { ConsultationCTA } from "@/components/blog/ConsultationCTA";
 import { RelatedServices } from "@/components/blog/RelatedServices";
 import { getRelatedServices } from "@/lib/blog/relatedServices";
+import { getBlogSeo } from "@/lib/blog/seo";
 import { NewsletterSignup } from "@/components/blog/NewsletterSignup";
 import {
   ARTIST_NAME,
@@ -55,15 +56,19 @@ export async function generateMetadata({
   try {
     const post = await getPostBySlug(slug);
     if (!post) return { title: "Post Not Found" };
+    // Search-result title/description may be shortened per slug (lib/blog/seo.ts);
+    // the article heading and structured data keep the post's own title/excerpt.
+    const seo = getBlogSeo(slug);
+    const metaDescription = seo.description ?? post.excerpt ?? undefined;
     return {
-      title: post.title,
-      description: post.excerpt ?? undefined,
+      title: seo.title ?? post.title,
+      description: metaDescription,
       openGraph: {
         type: "article",
         locale: "en_IN",
         siteName: SITE_NAME,
         title: post.title,
-        description: post.excerpt ?? undefined,
+        description: metaDescription,
         url: `/blog/${slug}`,
         // Cover image dimensions are unknown, so none are declared (a wrong
         // width/height is worse than none). Falls back to the shared image.
@@ -77,7 +82,7 @@ export async function generateMetadata({
       twitter: {
         card: "summary_large_image",
         title: post.title,
-        description: post.excerpt ?? undefined,
+        description: metaDescription,
         images: [post.cover_image ?? DEFAULT_OG_IMAGE.url],
       },
       alternates: { canonical: `/blog/${slug}` },
