@@ -1,8 +1,13 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
 import { createGalleryItem } from "@/app/admin/gallery/actions";
+
+const SAVE_TIMEOUT_MS = 20000;
+
+type SaveState = { error: string | null; success: boolean };
+const IDLE_SAVE: SaveState = { error: null, success: false };
 
 const CATEGORIES = [
   "Wedding",
@@ -37,23 +42,52 @@ type UploadState =
   | { status: "error"; message: string };
 
 export function GalleryUploadForm() {
-  const [actionState, formAction, isPending] = useActionState(createGalleryItem, {
-    error: null,
-    success: false,
-  });
+  const [actionState, setActionState] = useState<SaveState>(IDLE_SAVE);
+  // Pending state is owned here (not useActionState): that ties the button to
+  // the router transition, and it could stay on "Saving…" after the server had
+  // already saved the image. Same fix as LeadManageForm.
+  const [isPending, setPending] = useState(false);
+  // Synchronous guard against a second submit before React re-renders.
+  const inFlight = useRef(false);
   const [upload, setUpload] = useState<UploadState>({ status: "idle" });
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const prevPending = useRef(false);
 
-  useEffect(() => {
-    if (prevPending.current && !isPending && actionState.success) {
-      setUpload({ status: "idle" });
-      formRef.current?.reset();
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    setActionState(IDLE_SAVE);
+    setPending(true);
+    try {
+      // Safety net: never leave the button disabled if the reply is lost.
+      const result = await Promise.race([
+        createGalleryItem(IDLE_SAVE, formData),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("timeout")), SAVE_TIMEOUT_MS),
+        ),
+      ]);
+      setActionState({ ...result });
+      if (result.success) {
+        if (upload.status === "done") URL.revokeObjectURL(upload.previewUrl);
+        setUpload({ status: "idle" });
+        form.reset();
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
+    } catch {
+      setActionState({
+        error:
+          "Could not confirm the save. Reload this page and check All Images below before adding it again.",
+        success: false,
+      });
+    } finally {
+      inFlight.current = false;
+      setPending(false);
     }
-    prevPending.current = isPending;
-  }, [isPending, actionState.success]);
+  }
 
   async function handleFile(file: File) {
     if (!file.type.match(/^image\/(jpeg|jpg|png|webp)$/)) {
@@ -124,7 +158,7 @@ export function GalleryUploadForm() {
   }
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-4">
+    <form ref={formRef} onSubmit={onSubmit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="gu-title" className={labelClass}>
