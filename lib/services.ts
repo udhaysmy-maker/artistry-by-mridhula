@@ -32,6 +32,12 @@ export interface ServiceContent {
   name: string;
   /** Page title WITHOUT the brand suffix (the root title template adds it). */
   title: string;
+  /**
+   * Optional search-result title (WITHOUT the brand suffix). Used only for the
+   * page <title>/social title; `title` stays the Service schema name and the
+   * label used in related-service cards.
+   */
+  metaTitle?: string;
   description: string;
   h1: string;
   eyebrow: string;
@@ -471,8 +477,9 @@ export const SERVICES: ServiceContent[] = [
     slug: "hairstyling-chennai",
     name: "Hairstyling",
     title: "Hairstyling Services in Chennai",
+    metaTitle: "Bridal Hairstyling in Chennai",
     description:
-      "Bridal and occasion hairstyling in Chennai by Artistry by Mridhula: traditional jasmine braids, chignons and waterfall curls for all hair types, on location.",
+      "Bridal and occasion hairstyling in Chennai: jasmine braids, chignons and waterfall curls for all hair types. On location, with or without makeup.",
     h1: "Bridal & Occasion Hairstyling in Chennai",
     eyebrow: "Hairstyling",
     lead: "From traditional pleated braids with jasmine to sleek chignons and waterfall curls — hair styled to suit your outfit, your headwear and your face.",
@@ -570,8 +577,9 @@ export const SERVICES: ServiceContent[] = [
     slug: "saree-draping-chennai",
     name: "Saree Draping",
     title: "Saree Draping Service in Chennai",
+    metaTitle: "Bridal Saree Draping in Chennai",
     description:
-      "Bridal saree draping in Chennai by Artistry by Mridhula: Madisar, Pattu saree, Koora Pudavai, Lehenga and more, with pleating and pinning, on location.",
+      "Bridal saree draping in Chennai: Madisar, Pattu saree, Koora Pudavai, Lehenga and more, with pleating and pinning. On location, with or without makeup.",
     h1: "Bridal Saree Draping in Chennai",
     eyebrow: "Saree Draping",
     lead: "Traditional South Indian drapes — Madisar, Pattu saree, Koora Pudavai and more — pleated, pinned and finished for your occasion.",

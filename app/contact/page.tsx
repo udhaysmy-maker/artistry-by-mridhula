@@ -8,9 +8,9 @@ import { MapPin, Star } from "lucide-react";
 import { GOOGLE_BUSINESS_PROFILE_URL, GOOGLE_REVIEW_URL, pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact & Booking",
+  title: "Book Bridal Makeup in Chennai",
   description:
-    "Book a bridal makeup consultation with Artistry by Mridhula in Chennai. Reach out via the contact form or WhatsApp for availability and pricing.",
+    "Enquire about bridal and occasion makeup in Chennai with Artistry by Mridhula. Reach us by WhatsApp or the contact form; we reply within 24 hours.",
   socialTitle: "Contact | Artistry by Mridhula",
   socialDescription:
     "Book a bridal makeup consultation in Chennai. Contact Artistry by Mridhula via form or WhatsApp.",

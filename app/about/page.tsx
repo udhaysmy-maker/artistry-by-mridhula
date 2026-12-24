@@ -6,9 +6,9 @@ import { PageHero } from "@/components/ui/PageHero";
 import { ARTIST_BYLINE, pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About Vijayalakshmi",
+  title: "Vijayalakshmi, Chennai Makeup Artist",
   description:
-    "Meet Vijayalakshmi, founder and makeup artist at Artistry by Mridhula — 5 years of experience, 150+ brides and 100+ weddings across Chennai and Tamil Nadu.",
+    "Meet Vijayalakshmi (Viji), founder of Artistry by Mridhula, a Chennai bridal makeup artist with 5 years of experience, 150+ brides and 100+ weddings.",
   socialTitle: "About Vijayalakshmi | Artistry by Mridhula",
   socialDescription:
     "Vijayalakshmi – Founder and Makeup Artist at Artistry by Mridhula. 5 years of experience and 150+ brides.",

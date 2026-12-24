@@ -13,12 +13,12 @@ import { pageMetadata } from "@/lib/site";
 export const revalidate = 3600;
 
 export const metadata: Metadata = pageMetadata({
-  title: "Artistry by Mridhula — Professional Bridal Makeup Artist in Chennai",
+  title: "Makeup Artist in Chennai | Artistry by Mridhula",
   absoluteTitle: true,
   description:
-    "Professional bridal makeup, hairstyling and saree draping for weddings, receptions and special occasions in Chennai. Book your consultation today.",
+    "Bridal, reception, engagement and party makeup, hairstyling and saree draping in Chennai by Vijayalakshmi. On location. Enquire on WhatsApp.",
   socialDescription:
-    "Professional bridal makeup, hairstyling and saree draping for weddings, receptions and special occasions.",
+    "Bridal, reception, engagement and party makeup, hairstyling and saree draping in Chennai by Vijayalakshmi.",
   path: "/",
 });
 
